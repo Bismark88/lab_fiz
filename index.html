@@ -157,24 +157,13 @@
 <body>
 <div class="container">
 
-<h1>⚡ Виртуальная лабораторная работа ⚡</h1>
-<p style="text-align:center; font-size:1.2em;">
-  Измерение сопротивлений методом моста Уитстона
-</p>
-
-<div class="fixed-values">
-  <b>Параметры установки (фиксированные):</b><br>
-  R₁ = 100 Ом &nbsp;|&nbsp; R₂ = 150 Ом &nbsp;|&nbsp; E = 5.0 В<br>
-  <b>Случайные значения:</b> Rₐ = <span id="randomRa">—</span> Ом, R_b = <span id="randomRb">—</span> Ом
-</div>
-
-<h2>🔬 Виртуальная установка</h2>
+<h1>Измерение сопротивлений методом моста Уитстона</h1>
 
 <div class="mode-switch">
-  <div class="mode-btn active" onclick="setMode('Ra')">Измерить Rₐ</div>
-  <div class="mode-btn" onclick="setMode('Rb')">Измерить R_b</div>
-  <div class="mode-btn" onclick="setMode('series')">Измерить Rₐ + R_b (послед.)</div>
-  <div class="mode-btn" onclick="setMode('parallel')">Измерить Rₐ || R_b (паралл.)</div>
+  <div class="mode-btn active" onclick="setMode('Ra')">Измерить R<sub>A</sub></div>
+  <div class="mode-btn" onclick="setMode('Rb')">Измерить R<sub>B</sub></div>
+  <div class="mode-btn" onclick="setMode('series')">Измерить R<sub>A</sub>+R<sub>B</sub> (послед.)</div>
+  <div class="mode-btn" onclick="setMode('parallel')">Измерить R<sub>A</sub>+R<sub>B (паралл.)</div>
 </div>
 
 <div class="lab-area">
@@ -219,7 +208,7 @@
       <circle cx="300" cy="240" r="4" fill="#fff"/>
 
       <!-- Подпись исследуемого участка -->
-      <text x="250" y="275" text-anchor="middle" fill="#ff8888" font-size="11" id="schemeLabel">Rₐ</text>
+      <text x="250" y="275" text-anchor="middle" fill="#ff8888" font-size="11" id="schemeLabel">R<sub>3</sub></text>
     </svg>
     <p class="hint" id="schemeHint">
       В правом нижнем плече — исследуемый резистор.
@@ -227,35 +216,32 @@
 
     <div class="formula-box">
       <b>Формула для расчёта Rₓ при равновесии моста:</b>
-      <div class="formula">Rₓ = R₂ · R₃ / R₁</div>
-      <p style="font-size:0.9em; margin-top:8px; color: #ffd700;">
-        При R₁ = 100 Ом, R₂ = 150 Ом: <b>Rₓ = 1.5 · R₃</b>
-      </p>
+      <div class="formula">Rₓ = R₂ · R₃ / R₁</div>      
     </div>
   </div>
 
   <div class="panel controls">
-    <h3>⚙️ Управление установкой</h3>
+    <h3>Управление установкой</h3>
 
     <label>Плечо R₃ (магазин сопротивлений): <span class="value-display" id="vR3">100.0 Ом</span></label>
     <input type="range" id="R3" min="10" max="1000" value="100" step="0.1">
 
     <div style="margin-top:15px; text-align:center;">
-      <button onclick="balanceBridge()">⚖️ Уравновесить мост</button>
-      <button onclick="resetBridge()">🔄 Сброс R₃</button>
+      <button onclick="balanceBridge()">Уравновесить мост</button>
+      <button onclick="resetBridge()">Сброс R₃</button>
     </div>
 
     <div class="galvanometer">
-      <h3>🔌 Показания гальванометра</h3>
+      <h3>Показания гальванометра</h3>
       <div class="galv-value" id="galvDisplay">I<sub>G</sub> = 0.000 мА</div>
       <div id="balanceStatus" style="margin-top:8px; font-weight:bold;">Мост не уравновешен</div>
     </div>
 
     <div class="fixed-values">
-      <b>Фиксированные параметры:</b><br>
+      <b>Фиксированные параметры установки:</b><br>
       R₁ = 100 Ом<br>
       R₂ = 150 Ом<br>
-      E = 5.0 В
+      U = 5 В
     </div>
   </div>
 </div>
