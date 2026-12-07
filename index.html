@@ -38,7 +38,6 @@
     border-radius: 10px;
     border: 1px solid rgba(255,215,0,0.3);
   }
-  svg { width: 100%; height: auto; background: #0a1929; border-radius: 8px; }
   .controls label {
     display: block;
     margin: 10px 0 3px;
@@ -71,14 +70,6 @@
   }
   .balanced { color: #00ff88 !important; }
   .unbalanced { color: #ff4444 !important; }
-  .result-box {
-    background: rgba(0,255,136,0.15);
-    border: 2px solid #00ff88;
-    padding: 12px;
-    border-radius: 8px;
-    margin: 10px 0;
-    font-size: 1.1em;
-  }
   .formula-box {
     background: rgba(255,215,0,0.1);
     border: 2px solid #ffd700;
@@ -95,18 +86,6 @@
     font-weight: bold;
     margin: 8px 0;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 15px 0;
-    background: rgba(0,0,0,0.3);
-  }
-  th, td {
-    border: 1px solid #ffd700;
-    padding: 8px;
-    text-align: center;
-  }
-  th { background: rgba(255,215,0,0.2); color: #ffd700; }
   button {
     background: #ffd700;
     color: #000;
@@ -159,11 +138,16 @@
 
 <h1>Измерение сопротивлений методом моста Уитстона</h1>
 
+<div class="fixed-values" style="text-align: center; margin-bottom: 20px;">
+  <b>Параметры установки (фиксированные):</b><br>
+  R₁ = 100 Ом &nbsp;|&nbsp; R₂ = 150 Ом &nbsp;|&nbsp; U = 5 В
+</div>
+
 <div class="mode-switch">
   <div class="mode-btn active" onclick="setMode('Ra')">Измерить R<sub>A</sub></div>
   <div class="mode-btn" onclick="setMode('Rb')">Измерить R<sub>B</sub></div>
-  <div class="mode-btn" onclick="setMode('series')">Измерить R<sub>A</sub>+R<sub>B</sub> (послед.)</div>
-  <div class="mode-btn" onclick="setMode('parallel')">Измерить R<sub>A</sub>+R<sub>B</sub> (паралл.)</div>
+  <div class="mode-btn" onclick="setMode('series')">Измерить R<sub>A</sub> + R<sub>B</sub> (послед.)</div>
+  <div class="mode-btn" onclick="setMode('parallel')">Измерить R<sub>A</sub> + R<sub>B</sub> (паралл.)</div>
 </div>
 
 <div class="lab-area">
@@ -176,7 +160,10 @@
 
     <div class="formula-box">
       <b>Формула для расчёта Rₓ при равновесии моста:</b>
-      <div class="formula">Rₓ = R₂ · R₃ / R₁</div>      
+      <div class="formula">Rₓ = R₂ · R₃ / R₁</div>
+      <p style="font-size:0.9em; margin-top:8px; color: #ffd700;">
+        При R₁ = 100 Ом, R₂ = 150 Ом: <b>Rₓ = 1.5 · R₃</b>
+      </p>
     </div>
   </div>
 
@@ -206,32 +193,10 @@
   </div>
 </div>
 
-<!--<div class="panel">
-  <h3>📊 Результаты измерений</h3>
-
-  <div class="result-box">
-    <b>Экспериментальное значение Rₓ (по условию равновесия):</b> <span id="expRx">—</span>
-  </div>
-
-  <table>
-    <tr>
-      <th>№ опыта</th>
-      <th>Режим</th>
-      <th>R₃, Ом</th>
-      <th>Rₓ (теор), Ом</th>
-    </tr>
-    <tbody id="resultsTable"></tbody>
-  </table>
-
-  <button onclick="addMeasurement()">➕ Добавить измерение в таблицу</button>
-  <button onclick="clearTable()">🗑️ Очистить таблицу</button>
-</div> -->
-
 </div>
 
 <script>
 let mode = 'Ra';
-let measurements = [];
 let randomRa, randomRb;
 
 const R1 = 100;
@@ -241,10 +206,10 @@ const E = 5.0;
 document.getElementById('R3').addEventListener('input', update);
 
 function generateRandomValues() {
+  // Значения генерируются "внутри" для логики работы моста, 
+  // но больше не выводятся на экран по вашему требованию.
   randomRa = Math.floor(Math.random() * 251) + 50; // 50-300
   randomRb = Math.floor(Math.random() * 251) + 50; // 50-300
-  document.getElementById('randomRa').textContent = randomRa;
-  document.getElementById('randomRb').textContent = randomRb;
   update();
 }
 
@@ -252,20 +217,16 @@ function setMode(m) {
   mode = m;
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
-  const lbl = document.getElementById('schemeLabel');
+  
   const hint = document.getElementById('schemeHint');
   
   if (m === 'Ra') {
-    lbl.textContent = 'Rₐ';
     hint.textContent = 'В правом нижнем плече — резистор Rₐ.';
   } else if (m === 'Rb') {
-    lbl.textContent = 'R_b';
     hint.textContent = 'В правом нижнем плече — резистор R_b.';
   } else if (m === 'series') {
-    lbl.textContent = 'Rₐ + R_b';
     hint.textContent = 'В правом нижнем плече — последовательное соединение Rₐ и R_b.';
   } else if (m === 'parallel') {
-    lbl.textContent = 'Rₐ || R_b';
     hint.textContent = 'В правом нижнем плече — параллельное соединение Rₐ и R_b.';
   }
   update();
@@ -302,9 +263,6 @@ function update() {
     status.textContent = '⚠️ Мост не уравновешен — подберите R₃';
     status.style.color = '#ff8888';
   }
-
-  const RxExp = R2 * R3 / R1;
-  document.getElementById('expRx').textContent = RxExp.toFixed(1) + ' Ом';
 }
 
 function balanceBridge() {
@@ -322,40 +280,7 @@ function resetBridge() {
   update();
 }
 
-function addMeasurement() {
-  const R3 = +document.getElementById('R3').value;
-  
-  let modeName;
-  if (mode === 'Ra') modeName = 'Rₐ';
-  else if (mode === 'Rb') modeName = 'R_b';
-  else if (mode === 'series') modeName = 'Rₐ + R_b';
-  else if (mode === 'parallel') modeName = 'Rₐ || R_b';
-  
-  measurements.push({mode: modeName, R3: R3.toFixed(1)});
-  renderTable();
-}
-
-function renderTable() {
-  const tbody = document.getElementById('resultsTable');
-  tbody.innerHTML = '';
-  measurements.forEach((m, i) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${i+1}</td>
-      <td>${m.mode}</td>
-      <td>${m.R3}</td>
-      <td></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function clearTable() {
-  measurements = [];
-  renderTable();
-}
-
-// Инициализация - автоматическая генерация случайных значений при загрузке
+// Инициализация при загрузке страницы
 generateRandomValues();
 update();
 </script>
